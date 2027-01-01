@@ -33,7 +33,18 @@ static int create_listen_socket(uint16_t port){
 int main(){
     int listen_fd = create_listen_socket(8080);
     printf("Listening on:%d\n", 8080);
-    pause(); //wait forever for now
+
+    sockaddr_in client_addr{};
+    socklen_t client_len = sizeof(client_addr);
+
+    int client_fd = accept(listen_fd, (sockaddr*)&client_addr, &client_len);
+    if(client_fd < 0) die("accept");
+
+    char ip[INET_ADDRSTRLEN];
+    inet_ntop(AF_INET, &client_addr.sin_addr, ip, sizeof(ip));
+    printf("client connected from %s:%d\n", ip, ntohs(client_addr.sin_port));
+
+    close(client_fd);
     close(listen_fd);
     return 0;
 }
